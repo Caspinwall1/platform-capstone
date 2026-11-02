@@ -7,73 +7,35 @@ resource "kubernetes_namespace_v1" "public" {
   }
 }
 
-
-
 # -----------------------------------------------------------------------------
-# Resource 2: Deployment
+# Resource 2: Application Module
 # -----------------------------------------------------------------------------
-resource "kubernetes_deployment_v1" "capstone_api" {
-  metadata {
-    name      = "capstone-api"
-    namespace = kubernetes_namespace_v1.public.metadata[0].name
-    labels = {
-      app = "capstone-api"
-    }
-  }
+module "app" {
+  source = "../modules/app"
 
-  spec {
-    replicas = var.replica_count
+  name      = "capstone-api"
+  namespace = kubernetes_namespace_v1.public.metadata[0].name
 
-    # Must match pod template labels
-    selector {
-      match_labels = {
-        app = "capstone-api"
-      }
-    }
-
-    template {
-      metadata {
-        labels = {
-          app = "capstone-api"
-        }
-      }
-
-      spec {
-        container {
-          name  = "capstone-api"
-          image = "ghcr.io/caspinwall1/capstone-api:0.1.0"
-
-          port {
-            container_port = var.container_port
-          }
-        }
-      }
-    }
-  }
+  image    = "ghcr.io/caspinwall1/capstone-api:0.1.0"
+  replicas = var.replica_count
+#might need to change the container port to 30080
+  container_port = 8080
+  service_port   = 80
+  node_port      = 30080
 }
 
 # -----------------------------------------------------------------------------
-# Resource 3: Service (NodePort)
+# Resource Migration: Existing Deployment -> Module
 # -----------------------------------------------------------------------------
-resource "kubernetes_service_v1" "capstone_api" {
-  metadata {
-    name      = "capstone-api"
-    namespace = kubernetes_namespace_v1.public.metadata[0].name
-  }
+moved {
+  from = kubernetes_deployment_v1.capstone_api
+  to   = module.app.kubernetes_deployment_v1.app
+}
 
-  spec {
-    type = "NodePort"
-
-    # Must match Deployment pod labels
-    selector = {
-      app = "capstone-api"
-    }
-
-    port {
-      port        = 80                 # Service port
-      target_port = 8080               # Container port
-      node_port   = var.container_port # Fixed node port required by assignment
-      protocol    = "TCP"
-    }
-  }
+# -----------------------------------------------------------------------------
+# Resource Migration: Existing Service -> Module
+# -----------------------------------------------------------------------------
+moved {
+  from = kubernetes_service_v1.capstone_api
+  to   = module.app.kubernetes_service_v1.app
 }
