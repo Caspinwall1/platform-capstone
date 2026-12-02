@@ -1,0 +1,14 @@
+# Terraform (also covered by the repo root .gitignore)
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+*.tfplan
+
+# Secrets and local files
+.env
+*.pem
+*.key
+*kubeconfig*

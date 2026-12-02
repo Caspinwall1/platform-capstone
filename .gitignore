@@ -1,0 +1,25 @@
+# Terraform state and working dirs (state can hold credentials)
+*.tfstate
+*.tfstate.*
+.terraform/
+crash.log
+*.tfvars
+!*.tfvars.example
+*.tfplan
+
+# Kubeconfigs written by the kind cluster
+terraform/Cluster/capstone-config
+terraform/Cluster/test-cluster-config
+*kubeconfig*
+
+# Image tarballs and other large artifacts
+*.tar
+*.tar.gz
+
+# Editor and OS clutter
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Note: .terraform.lock.hcl is intentionally NOT ignored; commit it so provider versions stay pinned.
